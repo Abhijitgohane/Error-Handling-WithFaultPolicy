@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faultPolicies xmlns="http://schemas.oracle.com/bpel/faultpolicy"
+               xmlns:bpelx="http://schemas.oracle.com/bpel/extension">
+    <faultPolicy id="FaultPolicy">
+        <Conditions>
+            <faultName name="bpelx:remoteFault" xmlns:bpelx="http://schemas.oracle.com/bpel/extension">
+                <condition>
+                    <action ref="default-retry"/>
+                </condition>
+            </faultName>
+        </Conditions>
+        <Alerts/>
+        <Actions>
+            <Action id="default-retry">
+                <retry>
+                    <retryCount>3</retryCount>
+                    <retryInterval>30</retryInterval>
+                    <exponentialBackoff/>
+                    <retryFailureAction ref="rethrowfault1"/>
+                </retry>
+            </Action>
+            <Action id="rethrowfault1">
+                <rethrowFault/>
+            </Action>
+        </Actions>
+        <Properties/>
+    </faultPolicy>
+</faultPolicies>

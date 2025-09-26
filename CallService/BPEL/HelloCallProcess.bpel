@@ -1,0 +1,99 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<!--
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  Oracle JDeveloper BPEL Designer 
+  
+  Created: Wed Sep 24 17:46:15 IST 2025
+  Author:  DAFIT005
+  Type: BPEL 2.0 Process
+  Purpose: Synchronous BPEL Process
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+-->
+<process name="HelloCallProcess"
+               targetNamespace="http://xmlns.oracle.com/FaultHandling/CallService/HelloCallProcess"
+               xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+               xmlns:client="http://xmlns.oracle.com/FaultHandling/CallService/HelloCallProcess"
+               xmlns:ora="http://schemas.oracle.com/xpath/extension"
+               xmlns:ui="http://xmlns.oracle.com/soa/designer"
+               xmlns:bpelx="http://schemas.oracle.com/bpel/extension"
+         xmlns:bpel="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:ns1="http://xmlns.oracle.com/FaultHandling/HelloService/HelloProcess" xml:id="id_1">
+
+    <import ui:processWSDL="true" namespace="http://xmlns.oracle.com/FaultHandling/CallService/HelloCallProcess" location="../WSDLs/HelloCallProcess.wsdl" importType="http://schemas.xmlsoap.org/wsdl/"
+            xml:id="id_2"/>
+    <!-- 
+      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        PARTNERLINKS                                                      
+        List of services participating in this BPEL process               
+      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    --> 
+  <partnerLinks xml:id="id_3">
+    <!-- 
+      The 'client' role represents the requester of this service. It is 
+      used for callback. The location and correlation information associated
+      with the client role are automatically set using WS-Addressing.
+    -->
+    <partnerLink name="hellocallprocess_client" partnerLinkType="client:HelloCallProcess" myRole="HelloCallProcessProvider"
+                 xml:id="id_4"/>
+    <partnerLink name="HelloServiceReference1" partnerLinkType="ns1:HelloProcess" partnerRole="HelloProcessProvider"
+                 xml:id="id_23"/>
+  </partnerLinks>
+
+  <!-- 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+      VARIABLES                                                        
+      List of messages and XML documents used within this BPEL process 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  -->
+  <variables xml:id="id_6">
+    <!-- Reference to the message passed as input during initiation -->
+    <variable name="inputVariable" messageType="client:HelloCallProcessRequestMessage" xml:id="id_7"/>
+
+    <!-- Reference to the message that will be returned to the requester-->
+    <variable name="outputVariable" messageType="client:HelloCallProcessResponseMessage" xml:id="id_8"/>
+    <variable name="Invoke_HelloServiceReference1_process_InputVariable" messageType="ns1:HelloProcessRequestMessage"
+              xml:id="id_25"/>
+    <variable name="Invoke_HelloServiceReference1_process_OutputVariable"
+              messageType="ns1:HelloProcessResponseMessage" xml:id="id_26"/>
+  </variables>
+  <faultHandlers xml:id="id_35">
+    <catchAll xml:id="id_36"><invoke name="Invoke_HelloServiceReference1" partnerLink="HelloServiceReference1"
+                                     portType="ns1:HelloProcess" operation="process"
+                                     inputVariable="Invoke_HelloServiceReference1_process_InputVariable"
+                                     outputVariable="Invoke_HelloServiceReference1_process_OutputVariable"
+                                     bpelx:invokeAsDetail="no" xmlns:bpelx="http://schemas.oracle.com/bpel/extension"
+                                     xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable" xml:id="id_37"/></catchAll>
+  </faultHandlers>
+  <!-- 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+     ORCHESTRATION LOGIC                                               
+     Set of activities coordinating the flow of messages across the    
+     services integrated within this business process                  
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  -->
+  <sequence name="main" xml:id="id_11">
+
+    <!-- Receive input from requestor. (Note: This maps to operation defined in HelloCallProcess.wsdl) -->
+    <receive name="receiveInput" partnerLink="hellocallprocess_client" portType="client:HelloCallProcess" operation="process" variable="inputVariable" createInstance="yes"
+             xml:id="id_12"/>
+    <assign name="Assign_Request" xml:id="id_27">
+      <copy xml:id="id_29">
+        <from xml:id="id_30">$inputVariable.payload/client:input</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0" xml:id="id_31">$Invoke_HelloServiceReference1_process_InputVariable.payload/ns1:input</to>
+      </copy>
+    </assign>
+    <invoke name="Invoke_HelloServiceReference1" xml:id="id_24"
+            partnerLink="HelloServiceReference1" portType="ns1:HelloProcess" operation="process"
+            inputVariable="Invoke_HelloServiceReference1_process_InputVariable"
+            outputVariable="Invoke_HelloServiceReference1_process_OutputVariable" bpelx:invokeAsDetail="no"/>
+    <assign name="Assign_Responce" xml:id="id_28" validate="yes">
+      <copy xml:id="id_32">
+        <from xml:id="id_33">$Invoke_HelloServiceReference1_process_OutputVariable.payload/ns1:result</from>
+        <to expressionLanguage="urn:oasis:names:tc:wsbpel:2.0:sublang:xpath1.0" xml:id="id_34">$outputVariable.payload/client:result</to>
+      </copy>
+    </assign>
+    <!-- Generate reply to synchronous request -->
+    <reply name="replyOutput" partnerLink="hellocallprocess_client" portType="client:HelloCallProcess" operation="process" variable="outputVariable"
+           xml:id="id_22"/>
+  </sequence>
+</process>
